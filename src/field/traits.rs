@@ -23,6 +23,8 @@ pub trait FiniteField:
 
     fn one() -> Self;
 
+    fn is_zero(&self) -> bool;
+
     fn random<R: Rng + ?Sized>(rng: &mut R) -> Self;
 
     fn expand_from_seed(seed: &[u8], count: usize) -> Vec<Self>;
@@ -41,10 +43,7 @@ pub trait FiniteField:
         acc
     }
 
-    fn inv(&self) -> Self {
-        /* To implement...!!! */
-        Self::one()
-    }
+    fn inv(&self) -> Self;
 }
 
 pub trait ExtensionConfig<const DEGREE: usize>: Copy + Default + PartialEq + Debug {

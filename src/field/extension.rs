@@ -56,6 +56,15 @@ where
         Self::new([<Fp<P> as FiniteField>::zero(); E])
     }
 
+    pub fn into_fp(&self) -> Option<Fp<P>> {
+        for i in 1..E {
+            if !self.coeffs[i].is_zero() {
+                return None;
+            }
+        }
+        Some(self.coeffs[0])
+    }
+
     /// Returns the canonical generator $\xi$ of the extension.
     ///
     /// Represented as the polynomial $0 + 1 \cdot \xi^1 + 0 \cdot \xi^2 + \dots + 0 \cdot \xi^{e-1}$.
@@ -122,6 +131,43 @@ where
         for _ in 0..shifts {
             res = res.frobenius();
         }
+        res
+    }
+
+    /// Computes the multiplicative inverse $\alpha^{-1}$ in $\mathbb{F}_{p^e}$ using the Itoh-Tsujii algorithm.
+    ///
+    /// # Panics
+    ///
+    /// Panics if $\alpha = 0$.
+    pub fn itoh_tsujii_inv(&self) -> Self {
+        assert!(*self != Self::zero());
+
+        let m = E - 1;
+        let total_bits = (usize::BITS - m.leading_zeros()) as usize;
+        let mut acc = *self;
+        let mut current_len = 1;
+
+        for i in (0..total_bits - 1).rev() {
+            acc = acc * acc.frobenius_pow(current_len);
+            current_len *= 2;
+
+            if (m & (1 << i)) != 0 {
+                acc = acc * self.frobenius_pow(current_len);
+                current_len += 1;
+            }
+        }
+        debug_assert_eq!(current_len, m);
+
+        let beta = acc.frobenius_pow(1);
+
+        let norm = (*self * beta).into_fp().unwrap();
+        let inv_norm = norm.inv();
+
+        let mut res = beta;
+        for c in res.coeffs.iter_mut() {
+            *c = *c * inv_norm;
+        }
+
         res
     }
 }
@@ -316,6 +362,15 @@ where
         Self::from(<Fp<P> as FiniteField>::one())
     }
 
+    fn is_zero(&self) -> bool {
+        for i in 0..E {
+            if !self.coeffs[i].is_zero() {
+                return false;
+            };
+        }
+        true
+    }
+
     /// Generates a uniformly random field element by sampling $e$ random coordinates in $\mathbb{F}_p$.
     ///
     /// # Arguments
@@ -345,11 +400,15 @@ where
 
         list
     }
+
+    fn inv(&self) -> Self {
+        self.itoh_tsujii_inv()
+    }
 }
 
 #[cfg(test)]
 mod ufs_tests {
-    use std::{assert_eq, println};
+    use std::assert_eq;
 
     use super::*;
 
@@ -373,6 +432,20 @@ mod ufs_tests {
                     let c = F::random(&mut rand_core::OsRng);
                     assert_eq!(a * (b + c), a * b + a * c);
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn test_itoh_tsujii_inversion() {
+        let mut rng = rand::thread_rng();
+
+        for _ in 0..100 {
+            let a = F::random(&mut rng);
+            if a != F::zero() {
+                let a_inv = a.inv();
+                assert_eq!(a * a_inv, F::one());
+                assert_eq!(a_inv.inv(), a);
             }
         }
     }

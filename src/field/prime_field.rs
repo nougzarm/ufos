@@ -191,6 +191,12 @@ impl<const P: u8> FiniteField for Fp<P> {
         Self::from_canonical(1u8)
     }
 
+    /// Returns true if the element is zero, false if it is nonzero.
+    #[inline]
+    fn is_zero(&self) -> bool {
+        self.0 == 0u8
+    }
+
     /// Samples a uniformly distributed random element from $\mathbb{F}_p$.
     ///
     /// # Arguments
