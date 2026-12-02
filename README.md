@@ -34,12 +34,10 @@ cargo bench
 
 ## Benchmarks
 
-Measured with Criterion.rs on Apple Silicon M4 for **Level I** (`p = 31, e = 61, o = 1, v = 4, l = 5`), including seed expansion (`Shake256`) and hashing:
+Reference timings measured with Criterion.rs on Apple Silicon M4, including seed expansion (`Shake256`) and hashing:
 
-Measured with Criterion.rs on Apple Silicon M4, including seed expansion (`Shake256`) and message hashing ($o = m = 1, v = 4, l = 5$):
-
-| Security Level | KeyGen (median) | Sign (median) | Verify (median) |
-| :--- | :---: | :---: | :---: |
-| **Level I** | 231.62 µs | 887.65 µs | 242.50 µs |
-| **Level III** | 231.21 µs | 1.72 ms | 245.74 µs |
-| **Level V** | 380.58 µs | 3.78 ms | 408.48 µs |
+| Security Level | p | e | o | v | l | **`keygen`** | **`sign`** | **`verify`** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Level I** | 31 | 61 | 1 | 4 | 5 | 231.62 µs | 887.65 µs | 242.50 µs |
+| **Level III** | 61 | 89 | 1 | 4 | 5 | 231.21 µs | 1.72 ms | 245.74 µs |
+| **Level V** | 61 | 127 | 1 | 4 | 5 | 380.58 µs | 3.78 ms | 408.48 µs |
