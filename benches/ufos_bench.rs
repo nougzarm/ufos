@@ -1,46 +1,38 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use ufos::params::Level1Config;
 use ufos::scheme::traits::SignatureScheme;
-use ufos::scheme::UFOs;
+use ufos::{UfosLevel1, UfosLevel3, UfosLevel5};
 
-type UfosLevel1 = UFOs<31, 61, Level1Config, 5, 5, 1, 1, 4>;
-
-fn bench_ufos_operations(c: &mut Criterion) {
-    let scheme = UfosLevel1::new();
-    let message = b"Benchmark message for UFOs post-quantum signature scheme";
-
-    let (sk, pk) = scheme.keygen();
-    let signature = scheme.sign(&sk, &message.to_vec());
-
-    let mut group = c.benchmark_group("UFOs_Level1");
+fn bench_level<S>(c: &mut Criterion, group_name: &str, scheme: S)
+where
+    S: SignatureScheme<Message = Vec<u8>>,
+{
+    let mut group = c.benchmark_group(group_name);
     group.sample_size(30);
 
+    let msg = b"Benchmark message for UFOs post-quantum signature scheme".to_vec();
+    let (sk, pk) = scheme.keygen();
+    let sig = scheme.sign(&sk, &msg);
+
     group.bench_function("keygen", |b| {
-        b.iter(|| {
-            black_box(scheme.keygen());
-        })
+        b.iter(|| black_box(scheme.keygen()));
     });
 
     group.bench_function("sign", |b| {
-        b.iter(|| {
-            black_box(scheme.sign(black_box(&sk), black_box(&message.to_vec())));
-        })
+        b.iter(|| black_box(scheme.sign(black_box(&sk), black_box(&msg))));
     });
 
     group.bench_function("verify", |b| {
-        b.iter(|| {
-            let valid = scheme.verify(
-                black_box(&pk),
-                black_box(&message.to_vec()),
-                black_box(&signature),
-            );
-            debug_assert!(valid.is_ok());
-            black_box(valid.is_ok());
-        })
+        b.iter(|| black_box(scheme.verify(black_box(&pk), black_box(&msg), black_box(&sig))));
     });
 
     group.finish();
 }
 
-criterion_group!(benches, bench_ufos_operations);
+fn ufos_benchmarks(c: &mut Criterion) {
+    bench_level(c, "UFOs_Level1", UfosLevel1::new());
+    bench_level(c, "UFOs_Level3", UfosLevel3::new());
+    bench_level(c, "UFOs_Level5", UfosLevel5::new());
+}
+
+criterion_group!(benches, ufos_benchmarks);
 criterion_main!(benches);

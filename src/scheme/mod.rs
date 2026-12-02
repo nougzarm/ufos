@@ -1,13 +1,16 @@
 use std::marker::PhantomData;
 
-use crate::field::{
-    extension::Fq,
-    prime_field::Fp,
-    traits::{ExtensionConfig, FiniteField},
-};
 use crate::matrix::Matrix;
 use crate::random::{sample_salt, sample_secret_seed};
 use crate::scheme::traits::{SignatureScheme, UfoParameters};
+use crate::{
+    field::{
+        extension::Fq,
+        prime_field::Fp,
+        traits::{ExtensionConfig, FiniteField},
+    },
+    random::sample_public_seed,
+};
 
 pub mod traits;
 
@@ -74,22 +77,10 @@ where
     }
 
     pub fn compute_lambda_str(secret_seed: &[u8; 32]) -> (Matrix<Fq<P, E, C>>, [u8; 16]) {
-        use sha3::digest::{ExtendableOutput, Update, XofReader};
-
-        let mut hasher_lambda = sha3::Shake256::default();
-        hasher_lambda.update(b"UFOs-Lambda");
-        hasher_lambda.update(secret_seed);
-        let mut lambda_seed = [0u8; 32];
-        hasher_lambda.finalize_xof().read(&mut lambda_seed);
-
-        let lambda_coeffs = Fq::<P, E, C>::expand_from_seed(&lambda_seed, O * V);
+        let lambda_coeffs = Fq::<P, E, C>::expand_from_seed(secret_seed, O * V);
         let lambda_str = Matrix::<Fq<P, E, C>>::new(O, V, lambda_coeffs);
 
-        let mut hasher_pub = sha3::Shake256::default();
-        hasher_pub.update(b"UFOs-SeedPub");
-        hasher_pub.update(secret_seed);
-        let mut public_seed = [0u8; 16];
-        hasher_pub.finalize_xof().read(&mut public_seed);
+        let public_seed = sample_public_seed(secret_seed);
 
         (lambda_str, public_seed)
     }
