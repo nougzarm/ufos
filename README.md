@@ -38,14 +38,8 @@ Measured with Criterion.rs on Apple Silicon M4 for **Level I** (`p = 31, e = 61,
 
 Measured with Criterion.rs on Apple Silicon M4, including seed expansion (`Shake256`) and message hashing ($o = m = 1, v = 4, l = 5$):
 
-| Security Level | Parameters $(p, e)$ | Operation | Median Time | Confidence Interval |
-| :--- | :---: | :--- | :---: | :---: |
-| **Level I** | `(31, 61)` | **`keygen`** | **231.6 µs** | `[231.5 µs – 231.7 µs]` |
-| | | **`sign`** | **887.7 µs** | `[880.5 µs – 895.3 µs]` |
-| | | **`verify`** | **242.5 µs** | `[242.1 µs – 242.9 µs]` |
-| **Level III** | `(61, 89)` | **`keygen`** | **231.2 µs** | `[229.8 µs – 233.8 µs]` |
-| | | **`sign`** | **1.72 ms** | `[1.71 ms – 1.72 ms]` |
-| | | **`verify`** | **245.7 µs** | `[242.6 µs – 249.1 µs]` |
-| **Level V** | `(61, 127)` | **`keygen`** | **380.6 µs** | `[379.9 µs – 381.3 µs]` |
-| | | **`sign`** | **3.78 ms** | `[3.76 ms – 3.80 ms]` |
-| | | **`verify`** | **408.5 µs** | `[407.7 µs – 409.5 µs]` |
+| Security Level | KeyGen (median) | Sign (median) | Verify (median) |
+| :--- | :---: | :---: | :---: |
+| **Level I** | 231.62 µs | 887.65 µs | 242.50 µs |
+| **Level III** | 231.21 µs | 1.72 ms | 245.74 µs |
+| **Level V** | 380.58 µs | 3.78 ms | 408.48 µs |
