@@ -39,6 +39,7 @@ pub mod traits;
 /// let scheme = UfosLevel1::new();
 /// let (sk, pk) = scheme.keygen();
 /// ```
+#[derive(Default)]
 pub struct UFOs<
     const P: u8,
     const E: usize,
@@ -259,8 +260,8 @@ where
         loop {
             let mut v_rng = rand::thread_rng();
             let mut v_coeffs = [Fq::<P, E, C>::zero(); N];
-            for i in O..N {
-                v_coeffs[i] = <Fq<P, E, C>>::random(&mut v_rng);
+            for v_coeff in &mut v_coeffs[O..N] {
+                *v_coeff = <Fq<P, E, C>>::random(&mut v_rng);
             }
             let v_str = Matrix::<Fq<P, E, C>>::from((1, V, &v_coeffs[O..N]));
             let v = Matrix::<Fq<P, E, C>>::from((1, N, &v_coeffs[0..N]));
@@ -371,9 +372,9 @@ where
         let sigma = Matrix::<Fq<P, E, C>>::from((1, N, &s.0[0..N]));
 
         for (r, item) in pub_eval.iter_mut().enumerate() {
-            for k in 0..L {
+            for (k, a_rk) in a[r].iter().enumerate() {
                 *item += (&sigma.frobenius_pow(C::A_SCHEDULE[r][k])
-                    * &a[r][k]
+                    * a_rk
                     * &sigma.transpose().frobenius_pow(C::B_SCHEDULE[r][k]))
                     .into_scalar();
             }

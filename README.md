@@ -38,6 +38,6 @@ Measured with Criterion.rs on Apple Silicon M4 for **Level I** (`p = 31, e = 61,
 
 | Operation | Median Time | Confidence Interval |
 | :--- | :---: | :---: |
-| **`keygen`** | **204.6 µs** | `[203.8 µs – 205.9 µs]` |
-| **`sign`** | **1.27 ms** | `[1.27 ms – 1.28 ms]` |
-| **`verify`** | **215.1 µs** | `[214.3 µs – 216.5 µs]` |
+| **`keygen`** | **152.2 µs** | `[152.1 µs – 152.3 µs]` |
+| **`sign`** | **898.4 µs** | `[894.1 µs – 902.7 µs]` |
+| **`verify`** | **157.5 µs** | `[157.4 µs – 157.7 µs]` |

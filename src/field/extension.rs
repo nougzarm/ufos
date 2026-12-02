@@ -310,35 +310,42 @@ where
     /// low-degree (`low`) and high-degree (`high`) parts, followed by iterative reduction
     /// using `C::REDUCE_COEFFS`.
     fn mul(self, rhs: Self) -> Self::Output {
-        let mut low = [<Fp<P> as FiniteField>::zero(); E];
-        let mut high = [<Fp<P> as FiniteField>::zero(); E];
+        let mut low = [0u32; E];
+        let mut high = [0u32; E];
 
         for i in 0..E {
+            let a_i = self.coeffs[i].value() as u32;
+            if a_i == 0 {
+                continue;
+            }
             let split = E - i;
 
             for j in 0..split {
-                low[i + j] += self.coeffs[i] * rhs.coeffs[j];
+                low[i + j] += a_i * (rhs.coeffs[j].value() as u32);
             }
-
             for j in split..E {
-                high[i + j - E] += self.coeffs[i] * rhs.coeffs[j];
+                high[i + j - E] += a_i * (rhs.coeffs[j].value() as u32);
             }
         }
 
+        let p_u32 = P as u32;
         for d in (0..E - 1).rev() {
-            let c = high[d];
+            let c = high[d] % p_u32;
+            if c == 0 {
+                continue;
+            }
             let split = E - d;
 
             for j in 0..split {
-                low[d + j] += c * C::REDUCE_COEFFS[j];
+                low[d + j] += c * (C::REDUCE_COEFFS[j].value() as u32);
             }
-
             for j in split..E {
-                high[d + j - E] += c * C::REDUCE_COEFFS[j];
+                high[d + j - E] += c * (C::REDUCE_COEFFS[j].value() as u32);
             }
         }
 
-        Fq::<P, E, C>::new(low)
+        let coeffs = core::array::from_fn(|k| Fp::from_canonical((low[k] % p_u32) as u8));
+        Fq::<P, E, C>::new(coeffs)
     }
 }
 

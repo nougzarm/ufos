@@ -115,21 +115,21 @@ where
         let mut row_heights = vec![0; blocs_rows];
         let mut col_widths = vec![0; blocs_cols];
 
-        for r in 0..blocs_rows {
-            for c in 0..blocs_cols {
+        for (r, row_h) in row_heights.iter_mut().enumerate() {
+            for (c, col_w) in col_widths.iter_mut().enumerate() {
                 let idx = r * blocs_cols + c;
                 let mat = &matrices[idx];
 
                 if r == 0 {
-                    col_widths[c] = mat.cols;
+                    *col_w = mat.cols;
                 } else {
-                    assert_eq!(col_widths[c], mat.cols);
+                    assert_eq!(*col_w, mat.cols);
                 }
 
                 if c == 0 {
-                    row_heights[r] = mat.rows;
+                    *row_h = mat.rows;
                 } else {
-                    assert_eq!(row_heights[r], mat.rows);
+                    assert_eq!(*row_h, mat.rows);
                 }
             }
         }
@@ -138,16 +138,14 @@ where
         let total_cols: usize = col_widths.iter().sum();
 
         let mut res_coeffs = Vec::with_capacity(total_rows * total_cols);
-        for r in 0..blocs_rows {
-            let h = row_heights[r];
-            for local_i in 0..h {
-                for c in 0..blocs_cols {
+        for (r, &row_h) in row_heights.iter().enumerate() {
+            for local_i in 0..row_h {
+                for (c, &col_w) in col_widths.iter().enumerate() {
                     let idx = r * blocs_cols + c;
                     let mat = &matrices[idx];
-                    let w = col_widths[c];
 
-                    let src_start = local_i * w;
-                    let src_end = src_start + w;
+                    let src_start = local_i * col_w;
+                    let src_end = src_start + col_w;
                     res_coeffs.extend_from_slice(&mat.coeffs[src_start..src_end]);
                 }
             }

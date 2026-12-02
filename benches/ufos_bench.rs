@@ -9,14 +9,12 @@ fn bench_ufos_operations(c: &mut Criterion) {
     let scheme = UfosLevel1::new();
     let message = b"Benchmark message for UFOs post-quantum signature scheme";
 
-    // Pré-génération hors mesure pour isoler sign et verify
     let (sk, pk) = scheme.keygen();
     let signature = scheme.sign(&sk, &message.to_vec());
 
     let mut group = c.benchmark_group("UFOs_Level1");
-    group.sample_size(15);
+    group.sample_size(30);
 
-    // 1. Génération de paire de clés
     group.bench_function("keygen", |b| {
         b.iter(|| {
             black_box(scheme.keygen());
