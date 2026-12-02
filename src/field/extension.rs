@@ -429,7 +429,7 @@ where
 
 #[cfg(test)]
 mod ufs_tests {
-    use std::{assert_eq, println};
+    use std::assert_eq;
 
     use crate::params::F31_61;
 

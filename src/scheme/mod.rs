@@ -242,8 +242,6 @@ where
 
         let salt = sample_salt();
 
-        let xi = Fq::<P, E, C>::base();
-
         let mut hasher = sha3::Shake256::default();
         use sha3::digest::{ExtendableOutput, Update, XofReader};
         hasher.update(m);
@@ -256,9 +254,9 @@ where
         let lb_matrix = Self::lb_matrix(&lambda_str, &a_str.0, &a_str.2);
 
         let h_vec = Fq::<P, E, C>::expand_from_seed(&hash_seed, M);
+        let mut v_rng = rand::thread_rng();
 
         loop {
-            let mut v_rng = rand::thread_rng();
             let mut v_coeffs = [Fq::<P, E, C>::zero(); N];
             for v_coeff in &mut v_coeffs[O..N] {
                 *v_coeff = <Fq<P, E, C>>::random(&mut v_rng);
@@ -268,7 +266,6 @@ where
 
             let mut alpha = [[[Fq::<P, E, C>::zero(); O]; L]; M];
             let mut beta = [[[Fq::<P, E, C>::zero(); O]; L]; M];
-            let mut xi_pows = [[[(Fq::<P, E, C>::zero(), Fq::<P, E, C>::zero()); E]; L]; M];
 
             for r in 0..M {
                 for k in 0..L {
@@ -277,13 +274,6 @@ where
                     alpha[r][k] = core::array::from_fn(|j| (&va_tmp * &la_matrix[r][k])[(0, j)]);
 
                     beta[r][k] = core::array::from_fn(|j| (&vb_tmp * &lb_matrix[r][k])[(0, j)]);
-
-                    xi_pows[r][k] = core::array::from_fn(|j| {
-                        (
-                            xi[j].frobenius_pow(C::A_SCHEDULE[r][k]),
-                            xi[j].frobenius_pow(C::B_SCHEDULE[r][k]),
-                        )
-                    });
                 }
             }
 
@@ -296,8 +286,12 @@ where
                 for j in 0..O {
                     for u in 0..E {
                         for k in 0..L {
-                            l_v_xi[r][j][u] += alpha[r][k][j] * xi_pows[r][k][u].0
-                                + beta[r][k][j] * xi_pows[r][k][u].1;
+                            l_v_xi[r][j][u] += alpha[r][k][j]
+                                * Fq::<P, E, C>::new(C::frobenius_table()[C::A_SCHEDULE[r][k]][u])
+                                + beta[r][k][j]
+                                    * Fq::<P, E, C>::new(
+                                        C::frobenius_table()[C::B_SCHEDULE[r][k]][u],
+                                    );
                         }
                     }
                 }
@@ -325,7 +319,7 @@ where
             }
 
             if let Some(x_fp) = m_v.solve_left(&gamma.coeffs) {
-                assert_eq!(Matrix::<Fp<P>>::new(1, O * E, x_fp.clone()) * m_v, gamma);
+                debug_assert_eq!(Matrix::<Fp<P>>::new(1, O * E, x_fp.clone()) * m_v, gamma);
 
                 let x_fq_coeffs: Vec<Fq<P, E, C>> = x_fp
                     .chunks_exact(E)
