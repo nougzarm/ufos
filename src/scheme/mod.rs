@@ -390,7 +390,7 @@ mod tests {
     use crate::matrix::Matrix;
     use crate::params::Level1Config;
     use crate::scheme::traits::{SignatureScheme, UfoParameters};
-    use crate::UfosLevel1;
+    use crate::{UfosLevel1, UfosLevel3, UfosLevel5};
 
     #[test]
     fn test_oil_subspace_isotropy_constraint() {
@@ -434,8 +434,32 @@ mod tests {
     }
 
     #[test]
+    fn test_level3_sign_and_verify() {
+        let scheme = UfosLevel3::new();
+        let (sk, pk) = scheme.keygen();
+        let msg = b"Post-quantum signature for UFOs level III (p=61, e=89)".to_vec();
+
+        let sig = scheme.sign(&sk, &msg);
+        let res = scheme.verify(&pk, &msg, &sig);
+
+        assert!(res.is_ok());
+    }
+
+    #[test]
+    fn test_level5_sign_and_verify() {
+        let scheme = UfosLevel5::new();
+        let (sk, pk) = scheme.keygen();
+        let msg = b"Post-quantum signature for UFOs level V (p=61, e=127)".to_vec();
+
+        let sig = scheme.sign(&sk, &msg);
+        let res = scheme.verify(&pk, &msg, &sig);
+
+        assert!(res.is_ok());
+    }
+
+    #[test]
     fn test_reject_tampered_message() {
-        let scheme = UfosLevel1::new();
+        let scheme = UfosLevel3::new();
         let (sk, pk) = scheme.keygen();
         let msg = b"Original message".to_vec();
 
