@@ -56,7 +56,7 @@ impl<const P: u8> Fp<P> {
     /// assert_eq!(a.value(), 4);
     /// ```
     pub const fn new(val: u8) -> Self {
-        let _ = Self::CHECK_P;
+        let () = Self::CHECK_P;
         Self(val % P)
     }
 
@@ -99,7 +99,7 @@ impl<const P: u8> Add for Fp<P> {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        &self + &rhs
+        Add::add(&self, &rhs)
     }
 }
 
@@ -143,7 +143,7 @@ impl<const P: u8> Sub for Fp<P> {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        &self - &rhs
+        Sub::sub(&self, &rhs)
     }
 }
 
@@ -168,7 +168,7 @@ impl<const P: u8> Mul for Fp<P> {
     type Output = Self;
 
     fn mul(self, rhs: Self) -> Self::Output {
-        &self * &rhs
+        Mul::mul(&self, &rhs)
     }
 }
 

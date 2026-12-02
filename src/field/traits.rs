@@ -48,6 +48,7 @@ pub trait FiniteField:
 
 pub trait ExtensionConfig<const DEGREE: usize>: Copy + Default + PartialEq + Debug {
     type Field: FiniteField;
-
     const REDUCE_COEFFS: [Self::Field; DEGREE];
+
+    fn frobenius_table() -> &'static [[[Self::Field; DEGREE]; DEGREE]; DEGREE];
 }
