@@ -1,4 +1,3 @@
-use std::assert_eq;
 use std::marker::PhantomData;
 
 use crate::field::{
@@ -75,10 +74,22 @@ where
     }
 
     pub fn compute_lambda_str(secret_seed: &[u8; 32]) -> (Matrix<Fq<P, E, C>>, [u8; 16]) {
-        let lambda_coeffs = Fq::<P, E, C>::expand_from_seed(secret_seed, O * V);
+        use sha3::digest::{ExtendableOutput, Update, XofReader};
+
+        let mut hasher_lambda = sha3::Shake256::default();
+        hasher_lambda.update(b"UFOs-Lambda");
+        hasher_lambda.update(secret_seed);
+        let mut lambda_seed = [0u8; 32];
+        hasher_lambda.finalize_xof().read(&mut lambda_seed);
+
+        let lambda_coeffs = Fq::<P, E, C>::expand_from_seed(&lambda_seed, O * V);
         let lambda_str = Matrix::<Fq<P, E, C>>::new(O, V, lambda_coeffs);
 
-        let public_seed = [0u8; 16];
+        let mut hasher_pub = sha3::Shake256::default();
+        hasher_pub.update(b"UFOs-SeedPub");
+        hasher_pub.update(secret_seed);
+        let mut public_seed = [0u8; 16];
+        hasher_pub.finalize_xof().read(&mut public_seed);
 
         (lambda_str, public_seed)
     }
@@ -384,7 +395,6 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::field::extension::Fq;
     use crate::field::traits::FiniteField;
     use crate::matrix::Matrix;
